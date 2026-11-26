@@ -555,6 +555,8 @@ function errMsg(err) {
 
 // ─── Toast / modal ───────────────────────────────────────────────────────────
 
+let suspendedModal = null;
+
 function toast(message, type = "success") {
   if (suppressToast && type === "success") return;
   const host = document.getElementById("toast-host");
@@ -596,6 +598,22 @@ function openModal({ title, bodyHtml, footerHtml, onMount, wide }) {
 }
 
 function closeModal() {
+  if (suspendedModal) {
+    const previous = suspendedModal;
+    suspendedModal = null;
+
+    const modal = document.getElementById("modal");
+    const body = document.getElementById("modal-body");
+    const footer = document.getElementById("modal-footer");
+    document.getElementById("modal-title").textContent = previous.title;
+    body.replaceChildren(previous.body);
+    footer.replaceChildren(previous.footer);
+    modal.classList.toggle("wide", previous.wide);
+    document.getElementById("modal-backdrop").hidden = false;
+    previous.focusTarget?.focus?.();
+    return;
+  }
+
   document.getElementById("modal-backdrop").hidden = true;
   document.getElementById("modal-body").innerHTML = "";
   document.getElementById("modal-footer").innerHTML = "";
@@ -5022,6 +5040,21 @@ function showScrapeConfirmation(data) {
     if (match) selectedDistance = match;
   }
 
+  const modal = document.getElementById("modal");
+  const body = document.getElementById("modal-body");
+  const footer = document.getElementById("modal-footer");
+  const previousBody = document.createDocumentFragment();
+  const previousFooter = document.createDocumentFragment();
+  while (body.firstChild) previousBody.appendChild(body.firstChild);
+  while (footer.firstChild) previousFooter.appendChild(footer.firstChild);
+  suspendedModal = {
+    title: document.getElementById("modal-title").textContent,
+    wide: modal.classList.contains("wide"),
+    body: previousBody,
+    footer: previousFooter,
+    focusTarget: document.activeElement,
+  };
+
   openModal({
     title: "Confirm Scraped Data",
     wide: true,
@@ -5097,20 +5130,29 @@ function showScrapeConfirmation(data) {
       
       document.getElementById("sc-cancel").onclick = closeModal;
       document.getElementById("sc-confirm").onclick = () => {
-        // Fill the main marathon form with the confirmed data
-        document.getElementById("m-name").value = document.getElementById("sc-name").value
-        document.getElementById("m-date").value = document.getElementById("sc-date").value
-        document.getElementById("m-time").value = document.getElementById("sc-time").value
-        document.getElementById("m-distance").value = document.getElementById("sc-distance").value
-        document.getElementById("m-location").value = document.getElementById("sc-location").value
-        document.getElementById("m-close-date").value = document.getElementById("sc-deadline").value
-        document.getElementById("m-notes").value = document.getElementById("sc-notes").value
-        document.getElementById("m-reg-link").value = document.getElementById("sc-reg-link").value
-        
-        // Close confirmation dialog
+        const scraped = {
+          name: document.getElementById("sc-name").value,
+          date: document.getElementById("sc-date").value,
+          time: document.getElementById("sc-time").value,
+          distance: document.getElementById("sc-distance").value,
+          location: document.getElementById("sc-location").value,
+          deadline: document.getElementById("sc-deadline").value,
+          notes: document.getElementById("sc-notes").value,
+          registrationUrl: document.getElementById("sc-reg-link").value,
+        };
+
         closeModal()
-        
-        // Show success message
+
+        // Restore the race form first, then apply the reviewed values to it.
+        document.getElementById("m-name").value = scraped.name;
+        document.getElementById("m-date").value = scraped.date;
+        document.getElementById("m-time").value = scraped.time;
+        document.getElementById("m-distance").value = scraped.distance;
+        document.getElementById("m-location").value = scraped.location;
+        document.getElementById("m-close-date").value = scraped.deadline;
+        document.getElementById("m-notes").value = scraped.notes;
+        document.getElementById("m-reg-link").value = scraped.registrationUrl;
+
         toast("Data imported! Review and save the form.")
       }
     },
