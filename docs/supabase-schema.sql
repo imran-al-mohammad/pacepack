@@ -130,6 +130,8 @@ create table if not exists public.marathons (
   race_date date not null,
   race_time text default '09:00',
   location text default '',
+  organizer text not null default '',
+  entry_fee text not null default '',
   image_url text default '',
   distance text default 'Marathon',
   notes text default '',
@@ -142,6 +144,8 @@ create table if not exists public.marathons (
 );
 
 alter table public.marathons add column if not exists image_url text default '';
+alter table public.marathons add column if not exists organizer text not null default '';
+alter table public.marathons add column if not exists entry_fee text not null default '';
 alter table public.marathons add column if not exists race_time text default '09:00';
 alter table public.marathons add column if not exists reg_open_date date default null;
 alter table public.marathons add column if not exists reg_close_date date default null;

@@ -2779,7 +2779,7 @@ function renderMarathons() {
   if (filter === "past") list = list.filter((m) => isPast(m));
   if (q) {
     list = list.filter((m) =>
-      [m.name, m.location, m.distance, m.notes].join(" ").toLowerCase().includes(q)
+      [m.name, m.location, m.distance, m.notes, m.entry_fee, m.organizer].join(" ").toLowerCase().includes(q)
     );
   }
   list.sort((a, b) => {
@@ -2828,6 +2828,8 @@ function renderMarathons() {
         <div class="card-meta">
           <span>📅 ${formatRaceDateTime(m)}${isPast(m) ? " · past" : ""}</span>
           <span>📍 ${escapeHtml(m.location || "TBD")}</span>
+          ${m.organizer ? `<span>Organizer: ${escapeHtml(m.organizer)}</span>` : ""}
+          ${m.entry_fee ? `<span>Entry fee: ${escapeHtml(m.entry_fee)}</span>` : ""}
           ${regPeriod ? `<span>📝 ${escapeHtml(regPeriod)}</span>` : ""}
           ${best ? `<span>🏆 <span class="time-mono">${best}</span></span>` : ""}
         </div>
@@ -4814,6 +4816,16 @@ function openMarathonForm(id) {
         </div>
         <div class="form-row">
           <div class="field">
+            <label for="m-organizer">Organizer</label>
+            <input class="input" id="m-organizer" value="${escapeHtml(existing?.organizer || "")}" />
+          </div>
+          <div class="field">
+            <label for="m-entry-fee">Entry fee</label>
+            <input class="input" id="m-entry-fee" value="${escapeHtml(existing?.entry_fee || "")}" />
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="field">
             <label for="m-open-date">Registration opens</label>
             <input class="input" type="date" id="m-open-date" value="${escapeHtml(existing?.reg_open_date || "")}" />
           </div>
@@ -4948,6 +4960,8 @@ function openMarathonForm(id) {
           race_date: document.getElementById("m-date").value,
           race_time: formatRaceTime(raceTimeRaw || "09:00"),
           location: document.getElementById("m-location").value.trim(),
+          organizer: document.getElementById("m-organizer").value.trim(),
+          entry_fee: document.getElementById("m-entry-fee").value.trim(),
           image_url: document.getElementById("m-image-url").value.trim(),
           distance: document.getElementById("m-distance").value,
           notes: document.getElementById("m-notes").value.trim(),
@@ -5130,12 +5144,17 @@ function showScrapeConfirmation(data) {
       
       document.getElementById("sc-cancel").onclick = closeModal;
       document.getElementById("sc-confirm").onclick = () => {
+        const confirmationForm = document.getElementById("scrape-confirm-form");
+        if (!confirmationForm.reportValidity()) return;
+
         const scraped = {
           name: document.getElementById("sc-name").value,
           date: document.getElementById("sc-date").value,
           time: document.getElementById("sc-time").value,
           distance: document.getElementById("sc-distance").value,
           location: document.getElementById("sc-location").value,
+          organizer: document.getElementById("sc-organizer").value,
+          entryFee: document.getElementById("sc-fee").value,
           deadline: document.getElementById("sc-deadline").value,
           notes: document.getElementById("sc-notes").value,
           registrationUrl: document.getElementById("sc-reg-link").value,
@@ -5149,6 +5168,8 @@ function showScrapeConfirmation(data) {
         document.getElementById("m-time").value = scraped.time;
         document.getElementById("m-distance").value = scraped.distance;
         document.getElementById("m-location").value = scraped.location;
+        document.getElementById("m-organizer").value = scraped.organizer;
+        document.getElementById("m-entry-fee").value = scraped.entryFee;
         document.getElementById("m-close-date").value = scraped.deadline;
         document.getElementById("m-notes").value = scraped.notes;
         document.getElementById("m-reg-link").value = scraped.registrationUrl;
