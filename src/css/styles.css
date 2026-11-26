@@ -3249,6 +3249,25 @@ button.sidebar-toggle:not(.sidebar-toggle-mobile):hover {
   font-size: 1.45rem;
 }
 
+.pwa-install-help {
+  margin-top: 1.25rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--border);
+  color: var(--text-muted);
+  font-size: 0.88rem;
+}
+
+.pwa-install-help summary {
+  color: var(--text);
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.pwa-install-steps p {
+  margin: 0.75rem 0 0;
+  line-height: 1.55;
+}
+
 .auth-sub {
   margin: 0 0 1.25rem;
   color: var(--text-muted);

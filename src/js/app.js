@@ -1989,10 +1989,12 @@ function renderTopbarActions() {
       : "";
     const addMember = document.getElementById("btn-add-member");
     if (addMember) addMember.onclick = () => openRunnerCreateFlow();
+    addInstallHelpButton(el);
     return;
   }
   if (!canWrite()) {
     el.innerHTML = "";
+    addInstallHelpButton(el);
     return;
   }
   if (currentView === "marathons") {
@@ -2014,6 +2016,26 @@ function renderTopbarActions() {
   } else {
     el.innerHTML = "";
   }
+  addInstallHelpButton(el);
+}
+
+function addInstallHelpButton(container) {
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = "btn btn-ghost btn-sm";
+  button.textContent = "Install help";
+  button.setAttribute("aria-label", "How to install PacePack on a phone");
+  button.addEventListener("click", () => {
+    openModal({
+      title: "Install PacePack",
+      bodyHtml: `
+        <p><strong>Android:</strong> Open PacePack in Chrome, then choose <em>Install app</em> from the browser menu or tap the Install button if it appears.</p>
+        <p><strong>iPhone:</strong> Open PacePack in Safari, tap <em>Share</em>, choose <em>Add to Home Screen</em>, then tap <em>Add</em>.</p>
+      `,
+    });
+  });
+  container.appendChild(button);
+  renderInstallButton();
 }
 
 // ─── Render views ────────────────────────────────────────────────────────────
